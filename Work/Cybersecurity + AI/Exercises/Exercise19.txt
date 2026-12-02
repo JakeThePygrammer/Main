@@ -1,0 +1,3 @@
+The most expensive item is Box of Chocolate Candy at a price of $24.99.
+The least expensive item is Dark Red Energy Potion at a price of $4.99.
+The average product price is $8.99.

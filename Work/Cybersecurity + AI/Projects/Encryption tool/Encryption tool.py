@@ -2,7 +2,9 @@ import string
 import base64
 import os
 import ast
+import hashlib
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+from cryptography.fernet import Fernet
 
 def ceaserencrypt(unecrypted = "", step = 0):
     lowercase = string.ascii_lowercase
@@ -16,7 +18,7 @@ def ceaserencrypt(unecrypted = "", step = 0):
         step = -step
     if unecrypted == "":
         print("No text to be encrypted!")
-        return 0
+        return ""
     else:
         for a in unecrypted:
             if a.islower():
@@ -58,7 +60,7 @@ def ceaserdecrypt(encrypted = "", step=0):
     step = -step
     if encrypted == "":
         print("No text to be decrypted!")
-        return 0
+        return ""
     else:
         for a in encrypted:
             if a.islower():
@@ -93,7 +95,7 @@ def jakovencrypt(unecrypted = ""):
     encrypted = ""
     if unecrypted == "":
         print("No text to be encrypted!")
-        return 0
+        return ""
     else:
         for a in unecrypted:
             if a.islower():
@@ -119,7 +121,7 @@ def jakovdecrypt(encrypted=""):
     decrypted = ""
     if encrypted == "":
         print("No text to be decrypted!")
-        return 0
+        return ""
     else:
         encrypted = encrypted.split("/")
         for a in encrypted:
@@ -149,7 +151,7 @@ def ceaserdecryptbrute(encrypted = ""):
     results = []
     if encrypted == "":
         print("No text to decrypt!")
-        return 0
+        return ""
     else:
         results.append("Positives : ")
         for index in range(0, 26):
@@ -161,13 +163,33 @@ def ceaserdecryptbrute(encrypted = ""):
 def stepfinder(encrypted = "", decrypted = ""):
     if encrypted == "" or decrypted == "":
         print("No text inputted!")
-        return 0
+        return ""
     else:
-        for index in range(-26, 26):
+        for index in range(-25, 26):
             if ceaserdecrypt(encrypted, index) == decrypted:
                 return index
         return "Not found!"
 def algchooser(algchoice1 = ""):
+    if algchoice1.lower() == "ft":
+        abc = input("Would you like to encrypt(E) or decrypt(D) your data : ")
+        if abc.lower() == "e":
+            key = Fernet.generate_key()
+            f = Fernet(key)
+            data = input("Please enter your data : ")
+            a = data.encode("utf-8")
+            token = f.encrypt(a)
+            return token, key
+        elif abc.lower() == "d":
+            data = input("Please enter your data : ").strip()
+            key = input("Please enter your key : ").strip()
+            f = Fernet(key.encode("utf-8"))
+            return f.decrypt(data.encode("utf-8")).decode("utf-8")
+        else:
+            print("Please enter a valid option!")
+            return ""
+    if algchoice1.lower() == "sha":
+        data = input("Please enter your data : ")
+        return hashlib.sha256(data.encode()).hexdigest()
     if algchoice1.lower() == "cc":
         abc = input("Would you like to encrypt(E), decrypt(D), find a step(S) or brute force(B) your data : ")
         if abc.lower() == "e":
@@ -187,7 +209,7 @@ def algchooser(algchoice1 = ""):
             return stepfinder(data1, data2)
         else:
             print("Please enter a valid option!")
-            return 0
+            return ""
     elif algchoice1.lower() == "jakov":
         abc = input("Would you like to encrypt(E) or decrypt(D) your data : ")
         if abc.lower() == "e":
@@ -198,7 +220,7 @@ def algchooser(algchoice1 = ""):
             return jakovdecrypt(data)
         else:
             print("Please enter a valid option!")
-            return 0
+            return ""
     elif algchoice1.lower() == "base":
         abc = input("Would you like to encrypt(E) or decrypt(D) your data : ")
         basechoice = input("Please enter which base algorithm to use(16,32,64,85) : ")
@@ -231,7 +253,7 @@ def algchooser(algchoice1 = ""):
                     return base64.b85decode(data.encode("ascii")).decode("utf-8")
         else:
             print("Please enter a valid option!")
-            return 0
+            return ""
     elif algchoice1.lower() == "aes":
         endy = input("Would you like to encrypt(E) or decrypt(D) your data : ")
         if endy.lower() == "e":
@@ -254,20 +276,30 @@ def algchooser(algchoice1 = ""):
 
     else:
         print("No choice selected!")
-        return 0
+        return ""
 
+if input("Would you like a rundown of the types of encryption(Y/N) : ").lower() == "y":
+    print("Caesar cipher - the Caesar cipher is a very simple encryption algorithm. It shifts the letters and numbers by a set amount, making the text easily decipherable. It is low-security, and shouldn't be used for actually important data.")
+    print("Jakov's algorithm - Jakov's algorithm is a custom algorithm I made that takes a letter's number (1-26) and adds a certain amount to it, then multiplies and separates characters with forward slashes (/). It is low-security, and shouldn't be used for actually important data.")
+    print("Base encodings - Base16/Base32/Base64/Base85 are data encodings. They convert binary or text into readable characters with no secret key, so anyone can decode them—useful for formatting, not secrecy.")
+    print("SHA-256 hash - SHA256 is a one way hashing function that allows for the checking of data against other data for tampering.")
+    print("AES encryption - AES (Advanced Encryption Standard) is a strong encryption algorithm used in real-world security. It keeps data secret and detects tampering because it uses multiple tampering checks.")
+    print("Fernet encryption - Fernet is a very simple, but secure encryption algorithm. It uses one key to encrypt and decrypt data.")
 datasave = input("Would you like your data to be saved in a text file?(Y/N) : ")
+
 if datasave == "Y" or datasave == "y":
     datapreference = True
 elif datasave == "N" or datasave == "n":
     datapreference = False
 else:
     datapreference = False
-algchoice1 = input("Encrypiton algorithm options : \nCeaser cipher(CC)\nJakov's algorithm(JAKOV)\nBase16-85(BASE)\nAES-GCM(AES)\nInput your choice using the shortucts in brackets() : ")
+
+
+algchoice1 = input("Encrypiton/encoding algorithm options : \nCeaser cipher(CC)\nJakov's algorithm(JAKOV)\nBase16-85(BASE)\nAES-GCM(AES)\nSHA-256(SHA)\nFernet(FT)\nInput your choice using the shortucts in brackets() : ")
 
 output = algchooser(algchoice1)
-if output != "Not found!" and output != "" and output != None and output != 0:
-    if algchoice1.lower() == "aes" and len(output) == 3:
+if output != "Not found!" and output != "" and output != None:
+    if algchoice1.lower() == "aes" and len(output) == 3 and isinstance(output, tuple):
         ciphertext, key, nonce = output
         print(f"Ciphertext : {ciphertext}")
         print(f"Key : {key}")
@@ -275,17 +307,28 @@ if output != "Not found!" and output != "" and output != None and output != 0:
     elif isinstance(output, list) and algchoice1.lower() == "cc":
         for item in output:
             print(item)
+    elif algchoice1.lower() == "ft" and len(output) == 2 and isinstance(output, tuple):
+        text, key = output
+        print(f"Ciphertext : {text}")
+        print(f"Key : {key}")
     else:
         print(f"Result : {output}")
     if datapreference:
-        f = open("Encryption tool.txt", "w")
-        if algchoice1.lower() == "aes" and len(output) == 3:
-            ciphertext, key, nonce = output
-            f.write(f"Ciphertext : {ciphertext}\n")
-            f.write(f"Key : {key}\n")
-            f.write(f"Nonce : {nonce}\n")
-        elif isinstance(output, list) and algchoice1.lower() == "cc":
-            for item in output:
-                f.write(item + "\n")
-        else:
-            f.write(str(output))
+        with open("Encryption tool.txt", "w") as f:
+            if algchoice1.lower() == "aes" and len(output) == 3 and isinstance(output, tuple):
+                ciphertext, key, nonce = output
+                f.write(f"Ciphertext : {ciphertext}\n")
+                f.write(f"Key : {key}\n")
+                f.write(f"Nonce : {nonce}\n")
+            elif isinstance(output, list) and algchoice1.lower() == "cc":
+                for item in output:
+                    f.write(item + "\n")
+            elif algchoice1.lower() == "ft" and len(output) == 2 and isinstance(output, tuple):
+                text, key = output
+                f.write(f"Ciphertext : {text}\n")
+                f.write(f"Key : {key}")
+            else:
+                f.write(str(output))
+else:
+    print("No output!")
+

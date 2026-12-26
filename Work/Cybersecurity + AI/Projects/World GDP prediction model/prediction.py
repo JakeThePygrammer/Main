@@ -34,7 +34,7 @@ for country, g in df.groupby("Country"): #Takes dataframe and separates by count
     #Saving the country model data for user
 countries.sort()
 while True:
-    name = input("Enter country name (or 'quit'): ").strip()
+    name = input("Enter country name, 'countries' for a list of available countries, or 'quit' to quit: ").strip()
     if name.lower() == "quit":
         break
     if name.lower() == "countries":

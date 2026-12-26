@@ -1,11 +1,14 @@
 import pandas as pd
-from sklearn.linear_model import LinearRegression
+from sklearn.linear_model import Ridge
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
 
 df = pd.read_csv("globaleconomyindicators.csv") #Opening the CSV
 
 feature_cols = ["Year","Gross Domestic Product (GDP)","Gross National Income(GNI) in USD","Per capita GNI","Population","AMA exchange rate","IMF based exchange rate","Total Value Added","Final consumption expenditure","Household consumption expenditure (including Non-profit institutions serving households)","General government final consumption expenditure","Gross capital formation","Gross fixed capital formation (including Acquisitions less disposals of valuables)","Exports of goods and services","Imports of goods and services","Agriculture, hunting, forestry, fishing (ISIC A-B)","Construction (ISIC F)","Manufacturing (ISIC D)","Mining, Manufacturing, Utilities (ISIC C-E)","Other Activities (ISIC J-P)","Transport, storage and communication (ISIC I)","Wholesale, retail trade, restaurants and hotels (ISIC G-H)"]
 #Defining columns to use for training
 countriesdata = {}
+countries = []
 #Saves data on countries trained
 for country, g in df.groupby("Country"): #Takes dataframe and separates by country, then takes country column separate from the rest of the data
     g = g.copy()
@@ -24,15 +27,21 @@ for country, g in df.groupby("Country"): #Takes dataframe and separates by count
     y = trainingset["next_GDP"]
     #X is all the columns we use for training
     #Y is the target
-    traineddata = LinearRegression().fit(X, y)
-    #Model training
+    traineddata = make_pipeline(StandardScaler(), Ridge(alpha=10.0)).fit(X, y)
+    #Model training using the Ridge regression model
     countriesdata[country.lower()] = (country, traineddata, latest_row)
+    countries.append(country)
     #Saving the country model data for user
+countries.sort()
 while True:
     name = input("Enter country name (or 'quit'): ").strip()
     if name.lower() == "quit":
         break
-    #User input
+    if name.lower() == "countries":
+        for i in countries:
+            print(i)
+        continue
+    #User inputs
     entry = countriesdata.get(name.lower())
     if not entry:
         print("Country not found or not enough data.")

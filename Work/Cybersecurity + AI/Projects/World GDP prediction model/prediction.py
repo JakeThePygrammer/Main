@@ -27,7 +27,7 @@ for country, g in df.groupby("Country"): #Takes dataframe and separates by count
     y = trainingset["next_GDP"]
     #X is all the columns we use for training
     #Y is the target
-    traineddata = make_pipeline(StandardScaler(), Ridge(alpha=10.0)).fit(X, y)
+    traineddata = make_pipeline(StandardScaler(), Ridge()).fit(X, y)
     #Model training using the Ridge regression model
     countriesdata[country.lower()] = (country, traineddata, latest_row)
     countries.append(country)
